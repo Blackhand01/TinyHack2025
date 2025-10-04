@@ -1,0 +1,7 @@
+{
+    "configuration": "target_core=cm7,split=100_0",
+    "board": "arduino:mbed_nicla:nicla_vision",
+    "programmer": "cmsis-dap",
+    "port": "/dev/tty.usbmodem101",
+    "sketch": "edge/firmware/nicla_udp_sender/nicla_udp_sender.ino"
+}
