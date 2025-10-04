@@ -1,0 +1,22 @@
+
+[project]
+name = "museino-dashboard"
+version = "0.1.0"
+description = "Gradio dashboard for Arduino Nicla Vision (MuseINO) — modular refactor"
+authors = [{ name = "TinyHack Team"}]
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "gradio>=5.0.0",
+  "pandas>=2.0.0"
+]
+
+[tool.black]
+line-length = 100
+
+[tool.isort]
+profile = "black"
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
