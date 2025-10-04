@@ -12,9 +12,10 @@ def build_layout():
             summary_md = gr.Markdown("⏳ Avvio...")
         with gr.Column(scale=1):
             cam_dd = gr.Dropdown(label="Camera", choices=[], value=None)
-            safe_slider = gr.Slider(200, 3000, value=800, step=10, label="Distanza di sicurezza (mm)")
+            safe_slider = gr.Slider(0, 2000, value=800, step=10, label="Distanza di sicurezza (mm)")
             with gr.Row():
-                clear_btn = gr.Button("🧹 Pulisci log")
+                # Removed clear_btn as per user request since it does not work
+                pass
 
     status_table = gr.Dataframe(label="📊 Stato attuale camere", interactive=False)
 
@@ -30,7 +31,7 @@ def build_layout():
         "summary_md": summary_md,
         "cam_dd": cam_dd,
         "safe_slider": safe_slider,
-        "clear_btn": clear_btn,
+        # Removed clear_btn from return dict
         "status_table": status_table,
         "tof_plot": tof_plot,
         "events_table": events_table,

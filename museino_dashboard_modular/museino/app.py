@@ -6,7 +6,7 @@ import gradio as gr
 from .core.config import load_config
 from .core.udp import udp_listener
 from .ui.components import build_layout
-from .ui.update import snapshot_state, handle_clear_events
+from .ui.update import snapshot_state
 
 def main():
     cfg = load_config()
@@ -27,7 +27,7 @@ def main():
             outputs=[comps["summary_md"], comps["status_table"], comps["tof_plot"], comps["events_table"], comps["last_json"], comps["cam_dd"]],
         )
 
-        comps["clear_btn"].click(fn=handle_clear_events, inputs=None, outputs=[comps["events_table"], comps["tof_plot"], comps["cam_dd"]])
+        # Removed clear_btn click handler as clear_btn is removed
         # Removed download button click handler as per request
 
     demo.launch(
