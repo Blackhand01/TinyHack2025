@@ -95,11 +95,25 @@ def snapshot_state(selected_cam: str, safe_mm: int, win_sec: int, max_events_in_
         }
         # Map color column to SAFE/ALERT labels for consistency
         tof_df["color"] = tof_df["color"].map({"green": "SAFE", "red": "ALERT"})
+
+        # Calculate margin to reduce fluctuations between SAFE and ALERT
+        safe_vals = tof_df[tof_df["color"] == "SAFE"]["ToF (mm)"]
+        alert_vals = tof_df[tof_df["color"] == "ALERT"]["ToF (mm)"]
+        if not safe_vals.empty and not alert_vals.empty:
+            safe_min = safe_vals.min()
+            alert_max = alert_vals.max()
+            margin = max((alert_max - safe_min) / 2, 10)  # minimum margin of 10
+            lower_bound = safe_min - margin
+            upper_bound = alert_max + margin
+        else:
+            lower_bound = safe_mm - 10
+            upper_bound = safe_mm + 10
+
         fig = px.scatter(tof_df, x="Time", y="ToF (mm)", color="color", title="Distanza (ToF) — ultimi minuti",
                          color_discrete_map=color_discrete_map)
         fig.update_traces(showlegend=False)  # Rimuove la legenda automatica duplicata
 
-        fig.add_hrect(y0=safe_mm - 10, y1=safe_mm + 10, fillcolor="#98fb98", opacity=0.3, line_width=0)  # light green
+        fig.add_hrect(y0=lower_bound, y1=upper_bound, fillcolor="#98fb98", opacity=0.3, line_width=0)  # light green
         # Only connect points below threshold, outliers (red) are not connected
         safe_df = tof_df[tof_df["color"] == "SAFE"]
         alert_df = tof_df[tof_df["color"] == "ALERT"]
