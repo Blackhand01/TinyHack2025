@@ -3,52 +3,75 @@ from __future__ import annotations
 import pandas as pd
 import gradio as gr
 
-def empty_time_series_dataframe() -> "pd.DataFrame":
+def create_empty_time_series_dataframe() -> "pd.DataFrame":
     """
-    Restituisce un DataFrame vuoto per la serie temporale.
-    Utilizzato quando non ci sono dati da visualizzare.
+    Crea e restituisce un DataFrame vuoto per rappresentare una serie temporale.
+    Questo DataFrame viene utilizzato quando non ci sono dati disponibili da mostrare nel grafico.
+    Le colonne includono: Time (timestamp), Distance (mm) (distanza in millimetri), color (colore per il grafico).
     """
-    return pd.DataFrame({ "Time": pd.to_datetime([], unit="s"), "Distance (mm)": [], "color": [] })
+    return pd.DataFrame({
+        "Time": pd.to_datetime([], unit="s"),
+        "Distance (mm)": [],
+        "color": []
+    })
 
 def create_interface_layout():
     """
-    Crea il layout dell'interfaccia utente Gradio.
-    Organizza i componenti in righe e colonne per una dashboard intuitiva.
+    Crea e restituisce il layout completo dell'interfaccia utente utilizzando Gradio.
+    Il layout è organizzato in righe e colonne per rendere la dashboard intuitiva e facile da usare.
+    Include componenti per il controllo, la visualizzazione dei dati e il debug.
+    Restituisce un dizionario con tutti i componenti creati per poterli aggiornare dinamicamente.
     """
     with gr.Row():
         with gr.Column(scale=2):
-            # Sommario dello stato delle camere
-            summary_markdown = gr.Markdown("⏳ Starting...")
+            # Componente per mostrare un riepilogo testuale dello stato delle telecamere
+            status_summary_markdown = gr.Markdown("⏳ Avvio in corso...")
         with gr.Column(scale=1):
-            # Dropdown per selezionare la camera
-            camera_dropdown = gr.Dropdown(label="Camera", choices=[], value=None)
-            # Slider per impostare la distanza di sicurezza
-            safe_distance_slider = gr.Slider(0, 1000, value=100, step=10, label="Safe Distance (mm)")
+            # Menu a tendina per selezionare quale telecamera visualizzare
+            camera_selection_dropdown = gr.Dropdown(
+                label="Seleziona Telecamera",
+                choices=[],
+                value=None
+            )
+            # Cursore per impostare la distanza minima di sicurezza in millimetri
+            safe_distance_slider = gr.Slider(
+                minimum=0,
+                maximum=1000,
+                value=100,
+                step=10,
+                label="Distanza Sicura (mm)"
+            )
             with gr.Row():
-                # Pulsante clear rimosso come richiesto dall'utente
+                # Spazio riservato per eventuali pulsanti futuri (attualmente vuoto)
                 pass
 
-    # Tabella dello stato attuale delle camere
-    status_data_table = gr.Dataframe(label="📊 Current Camera Status", interactive=False)
-
-    # Grafico della distanza nel tempo
-    distance_plot = gr.Plot(
-        value=None,
-        label="Distance (ToF) — Last Minutes"
+    # Tabella che mostra lo stato corrente di tutte le telecamere con i dati più recenti
+    current_status_data_table = gr.Dataframe(
+        label="📊 Stato Attuale Telecamere",
+        interactive=False
     )
 
-    # Tabella degli eventi di allarme
-    events_data_table = gr.Dataframe(headers=["time","camera_id","event","value"], interactive=False)
-    # JSON dell'ultimo pacchetto ricevuto per debug
-    last_received_json = gr.JSON(label="Last Packet (Debug)")
+    # Grafico interattivo che mostra la variazione della distanza nel tempo per la telecamera selezionata
+    distance_over_time_plot = gr.Plot(
+        value=None,
+        label="Distanza (ToF) — Ultimi Minuti"
+    )
 
+    # Tabella che elenca gli eventi di allarme e altre notifiche importanti
+    alarm_events_data_table = gr.Dataframe(
+        headers=["tempo", "id_telecamera", "evento", "valore"],
+        interactive=False
+    )
+    # Visualizzatore JSON per mostrare l'ultimo pacchetto di dati ricevuto, utile per il debug
+    last_packet_debug_json = gr.JSON(label="Ultimo Pacchetto (Debug)")
+
+    # Restituisce un dizionario con tutti i componenti dell'interfaccia per facilitare gli aggiornamenti
     return {
-        "summary_markdown": summary_markdown,
-        "camera_dropdown": camera_dropdown,
+        "status_summary_markdown": status_summary_markdown,
+        "camera_selection_dropdown": camera_selection_dropdown,
         "safe_distance_slider": safe_distance_slider,
-        # clear_btn rimosso dal dizionario di ritorno
-        "status_data_table": status_data_table,
-        "distance_plot": distance_plot,
-        "events_data_table": events_data_table,
-        "last_received_json": last_received_json,
+        "current_status_data_table": current_status_data_table,
+        "distance_over_time_plot": distance_over_time_plot,
+        "alarm_events_data_table": alarm_events_data_table,
+        "last_packet_debug_json": last_packet_debug_json,
     }

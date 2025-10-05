@@ -5,7 +5,7 @@ import sys
 
 # Aggiunge il percorso per importare moduli locali
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
-from core.state import alert_states_by_camera
+from core.state import alert_state_by_camera
 from core.events import push_event
 
 def process_alert(camera_id: str, distance_mm: float, timestamp: float, safe_distance_mm: int, hysteresis_mm: int, min_dwell_seconds: float):
@@ -14,7 +14,7 @@ def process_alert(camera_id: str, distance_mm: float, timestamp: float, safe_dis
     Utilizza isteresi per evitare oscillazioni rapide tra stati di allarme.
     Registra eventi di ingresso/uscita dall'allarme nel log.
     """
-    alert_state = alert_states_by_camera[camera_id]
+    alert_state = alert_state_by_camera[camera_id]
     previous_alert_state = alert_state["in_alert"]
     # Calcola le soglie con isteresi per stabilità
     lower_threshold, upper_threshold = safe_distance_mm - hysteresis_mm, safe_distance_mm + hysteresis_mm
