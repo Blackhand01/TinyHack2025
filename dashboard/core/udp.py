@@ -50,12 +50,25 @@ def udp_listener(udp_ip_address: str, udp_port_number: int, safe_distance_mm: in
 
             camera_id = message["cam_id"]
             timestamp = normalize_timestamp(camera_id, float(message["ts"]))
+
+            if "event" in message:
+                # Messaggio evento
+                with data_lock:
+                    from core.state import event_log
+                    event_log.append(message)
+                continue  # Non elaborare come telemetria
+
+            # Telemetria
             distance_mm = float(message.get("tof_mm")) if message.get("tof_mm") is not None else None
             frames_per_second = float(message.get("fps")) if message.get("fps") is not None else float("nan")
             people_count = float(message.get("people")) if message.get("people") is not None else None
-            # Se people non specificato, inferisci da distanza
-            if people_count is None and distance_mm is not None:
-                people_count = 1.0 if distance_mm < safe_distance_mm else 0.0
+            # Nuovo formato Arduino: usa "count" se presente
+            if people_count is None:
+                count = message.get("count")
+                if count is not None:
+                    people_count = float(count)
+                elif distance_mm is not None:
+                    people_count = 1.0 if distance_mm < safe_distance_mm else 0.0
 
             with data_lock:
                 # Aggiorna il messaggio con dati elaborati
@@ -71,7 +84,7 @@ def udp_listener(udp_ip_address: str, udp_port_number: int, safe_distance_mm: in
                         frames_per_second if frames_per_second == frames_per_second else float("nan"),
                         people_count if people_count is not None else float("nan")
                     ))
-                    # Elabora allarme
+                    # Elabora allarme (adattato per conteggio)
                     process_alert(camera_id, distance_mm, timestamp, safe_distance_mm, hysteresis_mm, min_dwell_seconds)
 
         except json.JSONDecodeError:

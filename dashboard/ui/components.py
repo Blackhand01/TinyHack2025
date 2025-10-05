@@ -23,7 +23,7 @@ def create_interface_layout():
             # Dropdown per selezionare la camera
             camera_dropdown = gr.Dropdown(label="Camera", choices=[], value=None)
             # Slider per impostare la distanza di sicurezza
-            safe_distance_slider = gr.Slider(0, 2000, value=800, step=10, label="Safe Distance (mm)")
+            safe_distance_slider = gr.Slider(0, 1000, value=100, step=10, label="Safe Distance (mm)")
             with gr.Row():
                 # Pulsante clear rimosso come richiesto dall'utente
                 pass

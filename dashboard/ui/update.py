@@ -36,11 +36,11 @@ def build_status_dataframe(cameras: list[str], safe_distance_mm: int) -> "pd.Dat
                 "mode": mode,
                 "distance_mm": distance_mm,
                 "fps": fps,
-                "people": people_count,
+                "conteggio": people_count,
                 "zone": zone,
             })
     if not status_rows:
-        return pd.DataFrame(columns=["time","camera_id","mode","distance_mm","fps","people","zone"])
+        return pd.DataFrame(columns=["time","camera_id","mode","distance_mm","fps","conteggio","zone"])
     status_df = pd.DataFrame(status_rows)
     return status_df.sort_values(["time"], kind="stable").reset_index(drop=True)
 
@@ -53,7 +53,7 @@ def snapshot_state(selected_camera: str, safe_distance_mm: int, window_seconds: 
     with data_lock:
         cameras = sorted(latest_data_by_camera.keys())
         logger.debug(f"Available cameras: {cameras}")
-        current_camera = selected_camera if (selected_camera in cameras) else (cameras[0] if cameras else None)
+        current_camera = selected_camera if (selected_camera and selected_camera in cameras) else (cameras[0] if cameras else None)
         logger.debug(f"Selected camera: {selected_camera}, Current camera used: {current_camera}")
 
         # Crea il sommario testuale dello stato
@@ -67,7 +67,7 @@ def snapshot_state(selected_camera: str, safe_distance_mm: int, window_seconds: 
                 fps = last_data.get("fps", "N/A")
                 people = last_data.get("people", "N/A")
                 zone = "SAFE" if (isinstance(distance, (int,float)) and distance >= safe_distance_mm) else "ALERT"
-                parts.append(f"- **{camera}** · Distance: **{distance} mm** · FPS: **{fps}** · People: **{people}** · {zone}")
+                parts.append(f"- **{camera}** · Distance: **{distance} mm** · FPS: **{fps}** · Conteggio: **{people}** · {zone}")
             summary = "### 📡 Active Streams\n" + "\n".join(parts)
 
         # Aggiorna il dropdown delle camere
@@ -89,7 +89,7 @@ def snapshot_state(selected_camera: str, safe_distance_mm: int, window_seconds: 
                 df.sort_values("Time", inplace=True)
                 df["Distance (mm)"] = pd.to_numeric(df["distance_mm"], errors="coerce")
                 # Colora i punti: verde per SAFE, rosso per ALERT
-                df["color"] = df["Distance (mm)"].apply(lambda x: "green" if x < safe_distance_mm else "red")
+                df["color"] = df["Distance (mm)"].apply(lambda x: "green" if x >= safe_distance_mm else "red")
                 distance_df = df[["Time", "Distance (mm)", "color"]].copy()
             else:
                 distance_df = empty_time_series_dataframe()
@@ -129,6 +129,7 @@ def snapshot_state(selected_camera: str, safe_distance_mm: int, window_seconds: 
             upper_bound = safe_distance_mm + 10
 
         # Crea il grafico scatter con colori
+        lower_bound, upper_bound = sorted((lower_bound, upper_bound))
         fig = px.scatter(distance_df, x="Time", y="Distance (mm)", color="color", title="Distance (ToF) — Last Minutes",
                          color_discrete_map=color_discrete_map)
         fig.update_traces(showlegend=False)  # Rimuove legenda duplicata
