@@ -4,3 +4,11 @@ zant-repo
 th-venv
 test1
 test2
+/COCO*
+/People D*
+
+*.zip
+*.rar
+.env
+/valid
+.venv/
