@@ -19,6 +19,10 @@ class Configuration:
     min_dwell_seconds: float = 0.8  # Tempo minimo per cambio stato allarme
     is_demo_mode: bool = False  # Modalità demo (non utilizzata)
     export_directory: str = "./exports"  # Directory per esportare dati
+    # Serial config for Nicla-02 (FOMO)
+    nicla2_port: str = "/dev/cu.usbmodem11301"  # Porta seriale per Nicla-02
+    nicla2_baud: int = 921600  # Baud rate per Nicla-02
+    nicla2_cam_id: str = "nicla-02"  # ID camera per Nicla-02
 
 def load_configuration() -> Configuration:
     """
@@ -35,7 +39,10 @@ def load_configuration() -> Configuration:
         hysteresis_mm=int(os.getenv("MUSEINO_HYST_MM", "200")),
         min_dwell_seconds=float(os.getenv("MUSEINO_MIN_DWELL", "0.8")),
         is_demo_mode=os.getenv("MUSEINO_DEMO", "0") == "1",
-        export_directory=op.abspath(os.getenv("MUSEINO_EXPORT_DIR", "./exports"))
+        export_directory=op.abspath(os.getenv("MUSEINO_EXPORT_DIR", "./exports")),
+        nicla2_port=os.getenv("NICLA2_PORT", "/dev/cu.usbmodem11301"),
+        nicla2_baud=int(os.getenv("NICLA2_BAUD", "921600")),
+        nicla2_cam_id=os.getenv("NICLA2_CAM_ID", "nicla-02")
     )
     # Crea la directory di esportazione se non esiste
     os.makedirs(configuration.export_directory, exist_ok=True)

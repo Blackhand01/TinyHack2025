@@ -50,16 +50,36 @@ def _build_status_summary(cameras: list[str], safe_distance_mm: int) -> str:
     Include distanza, FPS, conteggio persone e zona per ogni telecamera.
     """
     if not cameras:
-        return "⏳ In attesa di pacchetti UDP..."
+        return "⏳ In attesa di pacchetti UDP o Seriale..."
     parts = []
     for camera in cameras:
         last_data = latest_data_by_camera.get(camera, {})
-        distance = last_data.get("tof_mm", "N/A")
-        fps = last_data.get("fps", "N/A")
-        people = last_data.get("people", "N/A")
-        zone = "SAFE" if (isinstance(distance, (int,float)) and distance >= safe_distance_mm) else "ALERT"
-        parts.append(f"- **{camera}** · Distanza: **{distance} mm** · FPS: **{fps}** · Conteggio: **{people}** · {zone}")
+        mode = last_data.get("mode", "tof")
+        if mode == "fomo":
+            lab = last_data.get("fomo_label", "?")
+            prb = last_data.get("fomo_prob", 0.0)
+            parts.append(f"- **{camera}** · FOMO: **{lab}** ({prb:.2f})")
+        else:
+            distance = last_data.get("tof_mm", "N/A")
+            fps = last_data.get("fps", "N/A")
+            people = last_data.get("people", "N/A")
+            zone = "SAFE" if (isinstance(distance, (int,float)) and distance >= safe_distance_mm) else "ALERT"
+            parts.append(f"- **{camera}** · Distanza: **{distance} mm** · FPS: **{fps}** · Conteggio: **{people}** · {zone}")
     return "### 📡 Flussi Attivi\n" + "\n".join(parts)
+
+def _build_fomo_box(nicla2_cam_id: str) -> str:
+    """
+    Costruisce il markdown per il box FOMO di Nicla-02.
+    """
+    latest_fomo = latest_data_by_camera.get(nicla2_cam_id, {})
+    if latest_fomo.get("mode") == "fomo":
+        lab = latest_fomo.get("fomo_label", "?")
+        prb = latest_fomo.get("fomo_prob", 0.0)
+        color = "🟢" if (lab.lower() == "person" and prb >= 0.70) else "🔴" if (lab.lower() == "not_person") else "🟡"
+        fomo_md = f"### 👁️‍🗨️ Nicla-02 FOMO\n**{color} {lab}**  —  conf: **{prb:.2f}**"
+    else:
+        fomo_md = "### 👁️‍🗨️ Nicla-02 FOMO\n_in attesa di linee dalla seriale…_"
+    return fomo_md
 
 def _prepare_time_series_data(current_camera: str, safe_distance_mm: int, window_seconds: int) -> "pd.DataFrame":
     """
@@ -123,7 +143,7 @@ def _create_distance_plot(distance_df: "pd.DataFrame", safe_distance_mm: int) ->
     fig.add_scatter(x=alert_df["Time"], y=alert_df["Distance (mm)"], mode="markers", name="ALERT", marker=dict(color=color_discrete_map["ALERT"]))
     return fig
 
-def snapshot_state(selected_camera: str, safe_distance_mm: int, window_seconds: int, max_events_in_table: int):
+def snapshot_state(selected_camera: str, safe_distance_mm: int, window_seconds: int, max_events_in_table: int, nicla2_cam_id: str = "nicla-02"):
     """
     Funzione principale per aggiornare lo stato della dashboard.
     Coordina la raccolta dei dati e la preparazione degli aggiornamenti per l'interfaccia.
@@ -160,11 +180,14 @@ def snapshot_state(selected_camera: str, safe_distance_mm: int, window_seconds: 
         # Ottieni l'ultimo pacchetto ricevuto per il debug
         last_debug = latest_data_by_camera.get(current_camera, {}) if current_camera else {}
 
+        # Costruisci il box FOMO
+        fomo_md = _build_fomo_box(nicla2_cam_id)
+
     # Crea il grafico Plotly basato sui dati preparati
     fig = _create_distance_plot(distance_df, safe_distance_mm)
 
     # Restituisce tutti gli aggiornamenti per l'interfaccia utente
-    return [summary, status_df, fig, events_df, last_debug, dropdown_update]
+    return [summary, status_df, fig, events_df, last_debug, dropdown_update, fomo_md]
 
 # def clear_events_handler():
 #     """

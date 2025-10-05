@@ -9,6 +9,7 @@ sys.path.insert(0, '.')
 
 from core.config import load_configuration
 from core.udp import udp_listener
+from core.serial import serial_reader
 from ui.components import create_interface_layout
 from ui.update import snapshot_state
 from core.state import clear_all_data
@@ -43,6 +44,13 @@ def main():
         daemon=True  # Il thread si chiude automaticamente quando il programma principale termina
     ).start()
 
+    # Avvia un thread per leggere la seriale Nicla-02 (FOMO)
+    threading.Thread(
+        target=serial_reader,
+        args=(configuration.nicla2_port, configuration.nicla2_baud, configuration.nicla2_cam_id),
+        daemon=True
+    ).start()
+
     # Costruisce l'interfaccia utente completa utilizzando il framework Gradio
     with gr.Blocks(title="MuseINO Dashboard", fill_height=True) as demo:
         # Titolo principale della dashboard
@@ -59,7 +67,8 @@ def main():
                 selected_camera,
                 safe_distance,
                 configuration.window_seconds,
-                configuration.max_events_in_table
+                configuration.max_events_in_table,
+                configuration.nicla2_cam_id
             ),
             inputs=[
                 interface_components["camera_selection_dropdown"],
@@ -71,7 +80,8 @@ def main():
                 interface_components["distance_over_time_plot"],
                 interface_components["alarm_events_data_table"],
                 interface_components["last_packet_debug_json"],
-                interface_components["camera_selection_dropdown"]
+                interface_components["camera_selection_dropdown"],
+                interface_components["fomo_box"]
             ],
         )
 
