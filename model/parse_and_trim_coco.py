@@ -6,7 +6,7 @@ from tqdm import tqdm
 import random
 
 coco_path = r"/Users/francescomaestri/Documents/COCO_ROBOFLOW/COCO Dataset.v3i.coco"
-new_coco_path = r"/Users/francescomaestri/Documents/COCO_ROBOFLOW/COCO_small_separate_classes"
+new_coco_path = r"/Users/francescomaestri/Documents/COCO_ROBOFLOW/COCO_small_separate_classes2"
 
 splits = ['train', 'valid', 'test']
 
@@ -29,6 +29,8 @@ for split in splits:
     for im_id in im_cache:
         is_human = False
         for ann in ann_cache.get(im_id, []):
+            if ann['category_id'] == 1:
+                ann['category_id'] = 2
             if ann['category_id'] == 50:
                 ann['category_id'] = 1
                 is_human = True
@@ -44,8 +46,9 @@ for split in splits:
         cleaned_annotations = []
         for ann in ann_cache.get(im_id, []):
             if ann['category_id'] == 1:
-                cleaned_annotations.append(ann)
-        ann_cache[ann['image_id']] = cleaned_annotations
+                if ann['bbox'][3] > 100 and ann['bbox'][2] > 50:
+                    cleaned_annotations.append(ann)
+        ann_cache[im_id] = cleaned_annotations
 
     new_proportion = len(human_imgs) // 4
     new_humans = random.sample(human_imgs, new_proportion)
@@ -65,7 +68,6 @@ for split in splits:
             if x['category_id'] != 1:
                 x['category_id'] = 2
         new_gt['annotations'] += ann_cache.get(img_id, [])
-    #new_images_ids = [x['image_id'] for x in new_humans + new_non_humans]
     new_gt['info'] = data['info']
     new_gt['licenses'] = data['licenses']
     os.makedirs(os.path.join(new_coco_path, split), exist_ok=True)
@@ -75,5 +77,3 @@ for split in splits:
 
     with open(os.path.join(new_coco_path, split, "_annotations.coco.json"), 'w') as f:
         json.dump(new_gt, f, indent=4)
-
-    print(2)
