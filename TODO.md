@@ -1,6 +1,0 @@
-- [x] Rimuovi dl_btn da components.py
-- [x] Rimuovi dl_btn.click da app.py
-- [x] Rimuovi import demo_generator e thread demo da app.py
-- [x] Cambia tof_plot a ScatterPlot in components.py
-- [x] Aggiungi colonna color a tof_df in update.py basata su soglia
-- [x] Rimuovi handle_download_csv da update.py
